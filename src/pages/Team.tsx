@@ -1,8 +1,14 @@
+import { useState, useEffect } from "react";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Mail, MoreVertical } from "lucide-react";
+
+
+import axios from "@/utils/axios";
+import { useGetTeams } from "@/lib/api";
 
 const teamMembers = [
   {
@@ -87,14 +93,29 @@ const teamMembers = [
   },
 ];
 
+interface ITeamMembers {
+  id: number;
+  name: string;
+  role: string;
+  email: string;
+  initials: string;
+  projects: number;
+  status: "Active" | "Inactive";
+  avatar: string; // CSS class like "bg-primary"
+}
+
 export default function Team() {
+  const { data } = useGetTeams();
+
+  console.log(data);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-foreground">Team</h1>
           <p className="text-muted-foreground mt-2">
-            {teamMembers.length} members in your team
+            {data.length} members in your team
           </p>
         </div>
         <Button className="gap-2">
@@ -104,7 +125,7 @@ export default function Team() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {teamMembers.map((member) => (
+        {data && data.length > 0 && data.map((member) => (
           <Card key={member.id} className="shadow-sm hover:shadow-md transition-all">
             <CardContent className="pt-6">
               <div className="flex items-start justify-between mb-4">

@@ -1,70 +1,85 @@
+import { useState, useEffect } from "react";
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Plus, MoreVertical, Calendar, Users } from "lucide-react";
 
-const projects = [
-  {
-    id: 1,
-    name: "Mobile App Redesign",
-    description: "Complete overhaul of the mobile user experience",
-    status: "In Progress",
-    priority: "High",
-    deadline: "Mar 15, 2024",
-    team: 5,
-    tasks: { completed: 24, total: 32 },
-  },
-  {
-    id: 2,
-    name: "API Migration",
-    description: "Migrate legacy APIs to new infrastructure",
-    status: "Planning",
-    priority: "Medium",
-    deadline: "Apr 30, 2024",
-    team: 3,
-    tasks: { completed: 5, total: 28 },
-  },
-  {
-    id: 3,
-    name: "Website Refresh",
-    description: "Update landing page and marketing site",
-    status: "In Progress",
-    priority: "High",
-    deadline: "Mar 25, 2024",
-    team: 4,
-    tasks: { completed: 18, total: 30 },
-  },
-  {
-    id: 4,
-    name: "Analytics Dashboard",
-    description: "Build comprehensive analytics and reporting",
-    status: "Review",
-    priority: "Low",
-    deadline: "Mar 10, 2024",
-    team: 2,
-    tasks: { completed: 22, total: 25 },
-  },
-  {
-    id: 5,
-    name: "Security Audit",
-    description: "Complete security review and implementation",
-    status: "Planning",
-    priority: "High",
-    deadline: "May 15, 2024",
-    team: 6,
-    tasks: { completed: 2, total: 45 },
-  },
-  {
-    id: 6,
-    name: "Documentation Update",
-    description: "Refresh all technical and user documentation",
-    status: "In Progress",
-    priority: "Medium",
-    deadline: "Apr 5, 2024",
-    team: 2,
-    tasks: { completed: 12, total: 20 },
-  },
-];
+import axios from "@/utils/axios";
+import { useGetProjects } from "@/lib/api";
+
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+
+// const projects = [
+//   {
+//     id: 1,
+//     name: "Mobile App Redesign",
+//     description: "Complete overhaul of the mobile user experience",
+//     status: "In Progress",
+//     priority: "High",
+//     deadline: "Mar 15, 2024",
+//     team: 5,
+//     tasks: { completed: 24, total: 32 },
+//   },
+//   {
+//     id: 2,
+//     name: "API Migration",
+//     description: "Migrate legacy APIs to new infrastructure",
+//     status: "Planning",
+//     priority: "Medium",
+//     deadline: "Apr 30, 2024",
+//     team: 3,
+//     tasks: { completed: 5, total: 28 },
+//   },
+//   {
+//     id: 3,
+//     name: "Website Refresh",
+//     description: "Update landing page and marketing site",
+//     status: "In Progress",
+//     priority: "High",
+//     deadline: "Mar 25, 2024",
+//     team: 4,
+//     tasks: { completed: 18, total: 30 },
+//   },
+//   {
+//     id: 4,
+//     name: "Analytics Dashboard",
+//     description: "Build comprehensive analytics and reporting",
+//     status: "Review",
+//     priority: "Low",
+//     deadline: "Mar 10, 2024",
+//     team: 2,
+//     tasks: { completed: 22, total: 25 },
+//   },
+//   {
+//     id: 5,
+//     name: "Security Audit",
+//     description: "Complete security review and implementation",
+//     status: "Planning",
+//     priority: "High",
+//     deadline: "May 15, 2024",
+//     team: 6,
+//     tasks: { completed: 2, total: 45 },
+//   },
+//   {
+//     id: 6,
+//     name: "Documentation Update",
+//     description: "Refresh all technical and user documentation",
+//     status: "In Progress",
+//     priority: "Medium",
+//     deadline: "Apr 5, 2024",
+//     team: 2,
+//     tasks: { completed: 12, total: 20 },
+//   },
+// ];
 
 const statusColors = {
   "In Progress": "bg-primary/10 text-primary border-primary/20",
@@ -78,7 +93,28 @@ const priorityColors = {
   "Low": "bg-gray-100 text-gray-700 border-gray-200",
 };
 
+interface IProjects {
+  id: number;
+  name: string;
+  description: string;
+  status: "In Progress" | "Planning" | "Review";
+  priority: "High" | "Medium" | "Low";
+  deadline: string;
+  team: number;
+  tasks: {
+    completed: number;
+    total: number;
+  };
+}
+
 export default function Projects() {
+
+  const [status, setStatus] = useState("");
+  const [priority, setPriority] = useState("");
+
+  const { data: projects, } = useGetProjects({ status, priority, sortBy: "", sortOrder: "" });
+
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -88,6 +124,36 @@ export default function Projects() {
             Manage and track all your team projects
           </p>
         </div>
+        <div className="flex flex-row items-center justify-end gap-5">
+          <Select>
+            <SelectTrigger className="w-[100px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Status</SelectLabel>
+                <SelectItem value="In Progress">In Progress</SelectItem>
+                <SelectItem value="Planning">Planning</SelectItem>
+                <SelectItem value="Review">Review</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Select>
+            <SelectTrigger className="w-[100px]">
+              <SelectValue placeholder="Priority" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Priority</SelectLabel>
+                <SelectItem value="High">High</SelectItem>
+                <SelectItem value="Medium">Medium</SelectItem>
+                <SelectItem value="Low">Low</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <Button>Filter</Button>
+        </div>
+
         <Button className="gap-2">
           <Plus className="h-4 w-4" />
           New Project
@@ -95,7 +161,7 @@ export default function Projects() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {projects.map((project) => (
+        {projects && projects.length > 0 && projects.map((project) => (
           <Card key={project.id} className="shadow-sm hover:shadow-md transition-all">
             <CardHeader>
               <div className="flex items-start justify-between">
